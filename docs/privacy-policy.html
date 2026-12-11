@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CapsLockViewer — Privacy Policy</title>
+  <title>Caps Lock Viewer: Privacy Policy</title>
   <style>
     :root { color-scheme: light dark; }
     body { font: 16px/1.55 -apple-system, "Segoe UI", system-ui, sans-serif; max-width: 42rem; margin: 4rem auto; padding: 0 1.5rem; }
@@ -16,28 +16,25 @@
 </head>
 <body>
   <h1>Privacy Policy</h1>
-  <p class="sub">CapsLockViewer — last updated <time>2026-05-13</time></p>
+<p class="sub">Caps Lock Viewer for Windows and Mac, last updated 2026-12-11</p>
 
-  <h2>The short version</h2>
-  <p>CapsLockViewer doesn't collect, store, transmit, or share any data. It has no network access.</p>
+<h2>The short version</h2>
+<p>Caps Lock Viewer doesn't collect, store, transmit, or share any personal data. It has no network access.</p>
 
-  <h2>What it actually does</h2>
-  <p>The app reads the state of one keyboard key — <strong>Caps Lock</strong> — using the standard Windows API <code>GetKeyState</code>. It does not log, record, or transmit your keystrokes. It does not run a keylogger or hook the keyboard.</p>
+<h2>What it actually does</h2>
+<p>The app reads whether the lock keys are on. On Windows it reads Caps Lock, Num Lock and Scroll Lock with the standard <code>GetKeyState</code> API. On Mac it reads Caps Lock with <code>CGEventSource.flagsState</code>. It never sees which keys you type, does not log or record keystrokes, and installs no keyboard hook or keyboard monitor, so it needs no Input Monitoring or Accessibility permission on Mac.</p>
 
-  <h2>Local data stored on your machine</h2>
-  <ul>
-    <li><strong>One registry value</strong> (unpackaged build only): <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\CapsLockViewer</code> — points at the exe so Windows can launch it at sign-in.</li>
-    <li><strong>Two settings keys</strong>: <code>FirstRunCompleted</code> and <code>HideWhenOff</code>, stored in <code>HKCU\Software\CapsLockViewer</code> (unpackaged) or <code>ApplicationData.LocalSettings</code> (Microsoft Store install).</li>
-  </ul>
-  <p>That's the full extent of it. Removing the app removes all of the above.</p>
+<h2>Data stored on your device</h2>
+<ul>
+  <li><strong>Your settings</strong>, such as whether the on-screen alert is on and where it appears. Windows keeps them in <code>%LOCALAPPDATA%\CapsLockViewer\settings.json</code>; Mac keeps them in the app's standard preferences.</li>
+  <li><strong>Start at sign-in</strong>, only if you turn it on: a Windows startup entry, or a Mac login item.</li>
+</ul>
+<p>That's all of it. Uninstalling the app removes it.</p>
 
-  <h2>Third parties</h2>
-  <p>None. There are no analytics, telemetry, ads, crash reporters, or external services of any kind.</p>
+<h2>Third parties</h2>
+<p>None. There are no analytics, telemetry, ads, crash reporters, accounts or external services of any kind.</p>
 
-  <h2>Source code</h2>
-  <p>The app is open source — every line of behavior described above can be audited at <a href="https://github.com/RemielDev/CapsLockViewer">github.com/RemielDev/CapsLockViewer</a>.</p>
-
-  <h2>Contact</h2>
-  <p>Questions? Open an issue on GitHub: <a href="https://github.com/RemielDev/CapsLockViewer/issues">github.com/RemielDev/CapsLockViewer/issues</a>.</p>
+<h2>Source code</h2>
+<p>Caps Lock Viewer is open source under the MIT license: <a href="https://github.com/RemielDev/CapsLockViewer">github.com/RemielDev/CapsLockViewer</a>. Questions go to <a href="https://github.com/RemielDev/CapsLockViewer/issues">GitHub Issues</a>.</p>
 </body>
 </html>

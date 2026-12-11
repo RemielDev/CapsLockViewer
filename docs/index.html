@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CapsLockViewer - tiny Caps Lock tray indicator</title>
-<meta name="description" content="Caps Lock, Num Lock and Scroll Lock indicator for Windows: tray icons, an on-screen alert when Caps Lock changes, and a settings window. About 10 MB of RAM. Open source." />
+<title>CapsLockViewer - tiny Caps Lock indicator for Windows and Mac</title>
+<meta name="description" content="Caps Lock indicator for Windows and Mac: tray and menu bar icons, an on-screen alert when Caps Lock changes, and a settings window. About 10 MB of RAM. Open source." />
 <meta property="og:title" content="CapsLockViewer" />
-<meta property="og:description" content="Know when Caps Lock is on: tray icons and an on-screen alert. About 10 MB of RAM. Free on the Microsoft Store." />
+<meta property="og:description" content="Know when Caps Lock is on: tray icons and an on-screen alert. About 10 MB of RAM. Free for Windows and Mac." />
 <meta property="og:image" content="banner.png" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -117,6 +117,7 @@
   }
   section.final-cta h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.018em; }
   section.final-cta p { color: var(--muted); margin: 14px auto 28px; max-width: 480px; font-size: 17px; }
+  section.final-cta .btn + .btn { margin-left: 10px; }
 
   /* Footer */
   footer { border-top: 1px solid var(--soft); padding: 36px 0; color: var(--dim); font-size: 13px; }
@@ -146,11 +147,12 @@
 
   <header class="hero">
     <div class="wrap">
-      <span class="kicker"><span class="dot"></span> Microsoft Store</span>
+      <span class="kicker"><span class="dot"></span> Now on Mac too</span>
       <h1>A Caps Lock indicator<br/>that <span class="grad-t">stays out of your way</span>.</h1>
       <p class="sub">Tray icons for Caps Lock, Num Lock and Scroll Lock, a short alert on your screen when Caps Lock changes, and one clear window for every setting. Around 10 MB of RAM, twenty times less than TrayStatus.</p>
       <div class="cta-row">
-        <a class="btn lg" href="https://www.microsoft.com/store/apps/9PCKD6P3KSD1">Get from Microsoft</a>
+        <a class="btn lg" href="https://www.microsoft.com/store/apps/9PCKD6P3KSD1">Get for Windows</a>
+        <a class="btn lg" href="https://github.com/RemielDev/CapsLockViewer/releases/download/mac-v1.0.0/CapsLockViewer-1.0.0-mac.dmg">Download for Mac</a>
         <a class="btn ghost lg" href="https://github.com/RemielDev/CapsLockViewer">View source</a>
       </div>
       <div class="heroimg">
@@ -196,11 +198,22 @@
     </div>
   </section>
 
+  <section class="features" id="mac">
+    <div class="wrap">
+      <div class="features-head">
+        <h2>On Mac, it lives in the menu bar.</h2>
+        <p>A cyan A next to the clock while Caps Lock is on, and the same on-screen alert. About 14 MB of memory, no permission prompts, signed and notarized by Apple.</p>
+      </div>
+      <div class="heroimg" style="margin-top:24px"><img src="shot-mac.png" alt="Caps Lock Viewer in the Mac menu bar with its settings window" /></div>
+    </div>
+  </section>
+
   <section class="final-cta">
     <div class="wrap">
-      <h2>Free on the Store.</h2>
-      <p>Auto-updates, sandboxed, no SmartScreen warnings. Open source on GitHub if you'd rather build it yourself.</p>
-      <a class="btn lg" href="https://www.microsoft.com/store/apps/9PCKD6P3KSD1">Get from Microsoft</a>
+      <h2>Free for Windows and Mac.</h2>
+      <p>The Microsoft Store version auto-updates with no SmartScreen warnings. The Mac download is a 330 KB notarized DMG. Open source on GitHub if you'd rather build it yourself.</p>
+      <a class="btn lg" href="https://www.microsoft.com/store/apps/9PCKD6P3KSD1">Get for Windows</a>
+      <a class="btn lg" href="https://github.com/RemielDev/CapsLockViewer/releases/download/mac-v1.0.0/CapsLockViewer-1.0.0-mac.dmg">Download for Mac</a>
     </div>
   </section>
 

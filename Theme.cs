@@ -122,17 +122,26 @@ internal static class Theme
 /// <summary>A short soft tick: higher when a lock turns on, lower when it turns off.</summary>
 internal static class Sounds
 {
-    private static byte[]? _on, _off;
+    // One player per tone, made on first use and reused, so playing never allocates.
+    private static System.Media.SoundPlayer? _on, _off;
 
     public static void Play(bool on)
     {
         try
         {
-            var bytes = on ? (_on ??= Tone(1320, 0.07)) : (_off ??= Tone(880, 0.07));
-            var player = new System.Media.SoundPlayer(new MemoryStream(bytes));
+            var player = on
+                ? (_on ??= Load(Tone(1320, 0.07)))
+                : (_off ??= Load(Tone(880, 0.07)));
             player.Play();
         }
         catch { }
+    }
+
+    private static System.Media.SoundPlayer Load(byte[] wav)
+    {
+        var p = new System.Media.SoundPlayer(new MemoryStream(wav));
+        p.Load();
+        return p;
     }
 
     private static byte[] Tone(double freq, double seconds)

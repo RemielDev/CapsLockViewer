@@ -57,7 +57,7 @@ internal sealed class AlertWindow : Form
             AlertPosition.Center => work.Top + (work.Height - _frame.Height) / 2,
             _ => work.Bottom - _frame.Height - margin + (int)(16 * scale),
         };
-        _location = new Point(x, y);
+        _location = Soak.Quiet ? new Point(-30000, -30000) : new Point(x, y);
 
         bool alreadyShowing = Visible && _anim.Enabled;
         if (!Visible) Show();

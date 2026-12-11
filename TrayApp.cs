@@ -191,11 +191,51 @@ internal sealed class TrayApp : ApplicationContext
                 _form = null;
                 _invoker.BeginInvoke(() => { GC.Collect(); Native.TrimWorkingSet(); });
             };
+            _form.Quiet = Soak.Quiet;
             _form.Show();
         }
+        if (Soak.Quiet) return;
         if (_form.WindowState == FormWindowState.Minimized) _form.WindowState = FormWindowState.Normal;
         _form.Activate();
         Native.SetForegroundWindow(_form.Handle);
+    }
+
+    /// --soak N: flips the shown Caps Lock state N times through the real paths (tray icon, alert, window)
+    /// and opens and closes the window every 25 flips, off screen. Writes memory and handle counts to
+    /// %TEMP%\clv-soak.txt before, right after, and once things settle.
+    public void RunSoak(int n)
+    {
+        Soak.Quiet = true;
+        string log = Path.Combine(Path.GetTempPath(), "clv-soak.txt");
+        File.WriteAllText(log, Soak.Snapshot("start") + Environment.NewLine);
+        int i = 0;
+        var t = new System.Windows.Forms.Timer { Interval = 30 };
+        t.Tick += (_, _) =>
+        {
+            if (i >= n)
+            {
+                t.Stop();
+                t.Dispose();
+                _form?.Close();
+                File.AppendAllText(log, Soak.Snapshot("after") + Environment.NewLine);
+                var settle = new System.Windows.Forms.Timer { Interval = 8000 };
+                settle.Tick += (_, _) =>
+                {
+                    settle.Dispose();
+                    File.AppendAllText(log, Soak.Snapshot("settled") + Environment.NewLine + "done" + Environment.NewLine);
+                };
+                settle.Start();
+                return;
+            }
+            i++;
+            int c = (int)LockKey.Caps;
+            _state[c] = !_state[c];
+            UpdateIcon(LockKey.Caps);
+            Alert(LockKey.Caps, _state[c]);
+            _form?.RefreshStates();
+            if (i % 25 == 0) { if (_form == null) ShowSettings(); else _form.Close(); }
+        };
+        t.Start();
     }
 
     public void Quit()
@@ -287,5 +327,21 @@ internal sealed class TrayApp : ApplicationContext
             public override Color SeparatorDark => _border;
             public override Color SeparatorLight => _border;
         }
+    }
+}
+
+internal static class Soak
+{
+    public static bool Quiet;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int GetGuiResources(IntPtr process, int flags);
+
+    public static string Snapshot(string label)
+    {
+        var p = System.Diagnostics.Process.GetCurrentProcess();
+        p.Refresh();
+        return $"{label}: private={p.PrivateMemorySize64 / 1048576.0:F1}MB ws={p.WorkingSet64 / 1048576.0:F1}MB " +
+               $"handles={p.HandleCount} gdi={GetGuiResources(p.Handle, 0)} user={GetGuiResources(p.Handle, 1)} " +
+               $"managed={GC.GetTotalMemory(false) / 1048576.0:F1}MB";
     }
 }

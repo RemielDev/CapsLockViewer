@@ -27,6 +27,10 @@ internal sealed class SettingsForm : Form
     private bool _bannerVisible;
     /// <summary>Set by --render to draw the window with or without the banner, whatever the tray state.</summary>
     public bool? BannerOverride { get; set; }
+
+    /// <summary>Set by --soak: show off screen without taking focus.</summary>
+    public bool Quiet { get; set; }
+    protected override bool ShowWithoutActivation => Quiet;
     private StartupState _startupState = StartupState.Off;
 
     public SettingsForm(TrayApp? app, AppSettings settings)
@@ -125,6 +129,7 @@ internal sealed class SettingsForm : Form
     protected override async void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
+        if (Quiet) Location = new Point(-30000, -30000);
         _bannerCheck.Start();
         _startupState = await Startup.GetAsync();
         ShowStartup();

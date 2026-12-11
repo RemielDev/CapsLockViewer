@@ -20,7 +20,10 @@ internal static class Program
         if (args.Length >= 1 && args[0] == "--render")
             return Shots.Render(args.Length >= 2 ? args[1] : "shots");
 
-        bool atSignIn = LaunchedAtSignIn(args);
+        int soak = 0;
+        int si = Array.IndexOf(args, "--soak");
+        if (si >= 0 && si + 1 < args.Length) int.TryParse(args[si + 1], out soak);
+        bool atSignIn = soak > 0 || LaunchedAtSignIn(args);
 
         // Same mutex name as version 1, so the two never run side by side.
         using var mutex = new Mutex(true, $"Local\\{AppName}.SingleInstance.v1", out bool first);
@@ -37,7 +40,9 @@ internal static class Program
         }
 
         ApplicationConfiguration.Initialize();
-        Application.Run(new TrayApp(openWindow: !atSignIn, showSignal));
+        var app = new TrayApp(openWindow: !atSignIn, showSignal);
+        if (soak > 0) app.RunSoak(soak);
+        Application.Run(app);
         GC.KeepAlive(mutex);
         return 0;
     }

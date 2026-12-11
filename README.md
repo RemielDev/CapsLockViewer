@@ -3,7 +3,7 @@
 </p>
 
 <h3 align="center">
-  Caps Lock, Num Lock and Scroll Lock indicator for Windows. About 10 MB of RAM.
+  Caps Lock indicator for Windows and Mac. About 10 MB of RAM on Windows, 14 MB on Mac.
 </h3>
 
 <p align="center">
@@ -18,6 +18,7 @@
 
 <p align="center">
   <img alt="Windows" src="https://img.shields.io/badge/Windows%2010%2F11-1c1f26?style=flat-square&logo=windows" />
+  <img alt="macOS" src="https://img.shields.io/badge/macOS%2013%2B-1c1f26?style=flat-square&logo=apple" />
   <img alt="WinForms" src="https://img.shields.io/badge/WinForms-1c1f26?style=flat-square" />
   <img alt="~10 MB RAM" src="https://img.shields.io/badge/~10%20MB%20RAM-1c1f26?style=flat-square&color=22d3ee" />
   <img alt="Light and dark" src="https://img.shields.io/badge/light%20%2B%20dark-1c1f26?style=flat-square" />
@@ -27,7 +28,9 @@
 
 ## Install
 
-The easiest way: grab it from the **[Microsoft Store](https://www.microsoft.com/store/apps/9PCKD6P3KSD1)** in one click. Auto-updates, sandboxed, no SmartScreen warnings.
+**Windows:** grab it from the **[Microsoft Store](https://www.microsoft.com/store/apps/9PCKD6P3KSD1)** in one click. Auto-updates, sandboxed, no SmartScreen warnings. Or download the exe from [Releases](https://github.com/RemielDev/CapsLockViewer/releases/tag/v2.0.0).
+
+**Mac:** download **[CapsLockViewer-1.0.0-mac.dmg](https://github.com/RemielDev/CapsLockViewer/releases/download/mac-v1.0.0/CapsLockViewer-1.0.0-mac.dmg)** (330 KB, signed and notarized by Apple), open it and drag the app to Applications. It's also coming to the Mac App Store.
 
 If you'd rather build from source or ship your own MSIX, see the build sections below.
 
@@ -48,6 +51,22 @@ If you'd rather build from source or ship your own MSIX, see the build sections 
 <p align="center">
   <img src="preview/ui/alert-on-dark.png" alt="Caps Lock on alert" width="45%" />
 </p>
+
+## Mac
+
+A menu bar version for macOS 13 and later, written in Swift with AppKit. Its source lives in [`mac/`](mac).
+
+- **Menu bar icon:** a cyan A while Caps Lock is on, an outline while it's off. Optionally show it only while Caps Lock is on.
+- **On-screen alert** when Caps Lock changes, at the bottom, center or top of the screen you're using, with an optional sound.
+- **No permission prompts.** It reads only the Caps Lock flag with `CGEventSource.flagsState`, so it needs no Input Monitoring or Accessibility access.
+- **About 14 MB of memory**, no measurable idle CPU, and zero leaks under `leaks` after hundreds of toggles. The app is a 520 KB universal binary.
+
+<p align="center">
+  <img src="preview/mac/settings-dark.png" alt="Mac settings window" width="45%" />
+  <img src="preview/mac/alert-on-dark.png" alt="Mac Caps Lock alert" width="45%" />
+</p>
+
+Build it with `mac/build.sh` (needs the Xcode command line tools). `mac/release.sh direct` makes the notarized DMG and zip; `mac/release.sh store --upload` sends a build to App Store Connect.
 
 ## Run it from source
 

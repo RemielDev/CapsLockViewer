@@ -21,3 +21,6 @@ release-*/
 docs/NEXT-STEPS.md
 docs/store-listing.md
 store-screenshots/__pycache__/
+
+# Mac build output
+mac/build/
