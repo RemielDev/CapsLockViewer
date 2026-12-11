@@ -94,81 +94,93 @@ def taskbar(base, highlight=True):
     cd.text((W - 58, cy + 4), "5/28/2026", font=f_clock2, fill=(205,205,210,255), anchor="mm")
     return ax, cy
 
-# ---------- Screenshot 1: hero ----------
-def hero():
-    base = wallpaper()
-    d = ImageDraw.Draw(base)
-    # centered icon
-    big = ON.resize((200, 200), Image.LANCZOS)
-    # soft glow behind icon
-    glow = Image.new("RGBA", (W, H), (0,0,0,0))
-    gd = ImageDraw.Draw(glow)
-    gd.ellipse([W//2-170, 250, W//2+170, 590], fill=(0,180,255,90))
-    glow = glow.filter(ImageFilter.GaussianBlur(70))
-    base.alpha_composite(glow)
-    paste(base, big, (W//2 - 100, 248))
-    d.text((W//2, 520), "Caps Lock Viewer", font=f_title, fill=(245,247,250,255), anchor="mm")
-    d.text((W//2, 588), "Caps Lock status in your system tray. About 10 MB of RAM.",
-           font=f_sub, fill=(200,208,220,255), anchor="mm")
-    ax, cy = taskbar(base, highlight=True)
-    # caption pointing at tray
-    d.text((W - 194, cy - 70), "lives here", font=f_clock, fill=(180,225,255,255), anchor="mm")
-    d.line([(W-194, cy-58),(ax+13, cy-20)], fill=(120,200,255,200), width=2)
-    base.convert("RGB").save(os.path.join(OUT, "01-hero.png"))
+UI = os.path.join(ROOT, "preview", "ui")
+def ui(name): return Image.open(os.path.join(UI, name)).convert("RGBA")
 
-# ---------- Screenshot 2: right-click menu ----------
-def menu_shot():
-    base = wallpaper()
+def light_wallpaper():
+    bg = Image.new("RGB", (W, H), (226, 234, 246))
+    bloom = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(bloom).ellipse([W*0.25, -H*0.5, W*1.1, H*0.8], fill=150)
+    bloom = bloom.filter(ImageFilter.GaussianBlur(240))
+    glow = Image.new("RGB", (W, H), (170, 205, 245))
+    return Image.composite(glow, bg, bloom).convert("RGBA")
+
+def window(client, light, height):
+    """The rendered client area inside a Windows 11 frame: title bar, rounded corners, shadow."""
+    tb = 40
+    w0, h0 = client.size
+    win = Image.new("RGBA", (w0, h0 + tb), (243,243,243,255) if light else (32,32,32,255))
+    d = ImageDraw.Draw(win)
+    icon = ON.resize((18, 18), Image.LANCZOS)
+    win.alpha_composite(icon, (14, 11))
+    fg = (27,27,27,255) if light else (235,235,235,255)
+    d.text((42, 20), "Caps Lock Viewer", font=font("segoeui.ttf", 14), fill=fg, anchor="lm")
+    for i, glyph in enumerate(["min", "max", "close"]):
+        cx = w0 - 25 - (2 - i) * 46
+        col = fg if glyph != "max" else ((170,170,170,255) if light else (110,110,110,255))
+        if glyph == "min": d.line([(cx-5, 20), (cx+5, 20)], fill=col, width=1)
+        if glyph == "max": d.rectangle([cx-5, 15, cx+5, 25], outline=col)
+        if glyph == "close":
+            d.line([(cx-5, 15), (cx+5, 25)], fill=col, width=1); d.line([(cx-5, 25), (cx+5, 15)], fill=col, width=1)
+    win.alpha_composite(client, (0, tb))
+    scale = height / win.size[1]
+    win = win.resize((int(win.size[0] * scale), height), Image.LANCZOS)
+    mask = Image.new("L", win.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, win.size[0]-1, win.size[1]-1], radius=10, fill=255)
+    out = Image.new("RGBA", (win.size[0] + 120, win.size[1] + 120), (0,0,0,0))
+    sh = Image.new("RGBA", out.size, (0,0,0,0))
+    ImageDraw.Draw(sh).rounded_rectangle([60, 74, 60+win.size[0], 74+win.size[1]], radius=12, fill=(0,0,0,110 if not light else 60))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(26)))
+    framed = Image.new("RGBA", win.size, (0,0,0,0)); framed.paste(win, (0,0), mask)
+    out.alpha_composite(framed, (60, 60))
+    return out
+
+def headline(base, title, sub, x, y, light=False):
     d = ImageDraw.Draw(base)
-    d.text((110, 90), "One right-click menu. That's the whole UI.",
-           font=f_label, fill=(240,243,248,255))
-    ax, cy = taskbar(base, highlight=True)
-    # context menu above the tray icon
-    mw, mh = 300, 160
-    mx, my = W - 420, H - 60 - 40 - mh
-    shadow = Image.new("RGBA", (W, H), (0,0,0,0))
-    sd = ImageDraw.Draw(shadow)
-    sd.rounded_rectangle([mx, my+6, mx+mw, my+mh+6], radius=12, fill=(0,0,0,120))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(16))
-    base.alpha_composite(shadow)
-    rrect(d, [mx, my, mx+mw, my+mh], 12, fill=(43,43,47,255), outline=(255,255,255,30), width=1)
-    items = [("Run at startup", True), ("Hide icon when off", False)]
-    yy = my + 16
-    for text, checked in items:
-        if checked:
-            d.line([(mx+18, yy+13),(mx+23, yy+18)], fill=(120,205,255,255), width=2)
-            d.line([(mx+23, yy+18),(mx+33, yy+6)], fill=(120,205,255,255), width=2)
-        d.text((mx+46, yy+11), text, font=f_menu, fill=(235,235,240,255))
-        yy += 40
-    d.line([(mx+14, yy+4),(mx+mw-14, yy+4)], fill=(255,255,255,28), width=1)
+    tc = (20,24,32,255) if light else (245,247,250,255)
+    sc = (70,78,92,255) if light else (200,208,220,255)
+    yy = y
+    for line in title.split("\n"):
+        d.text((x, yy), line, font=font("segoeuib.ttf", 64), fill=tc); yy += 78
     yy += 14
-    d.text((mx+46, yy+11), "Exit", font=f_menu, fill=(235,235,240,255))
-    base.convert("RGB").save(os.path.join(OUT, "02-menu.png"))
+    for line in sub.split("\n"):
+        d.text((x, yy), line, font=f_sub, fill=sc); yy += 42
 
-# ---------- Screenshot 3: ON vs OFF ----------
-def states_shot():
+def shot_window():
+    base = wallpaper()
+    headline(base, "Know your lock keys\nat a glance", "Caps Lock, Num Lock and Scroll Lock,\nlive in the tray and in one clear window.\nAbout 10 MB of RAM.", 140, 300)
+    win = window(ui("settings-dark.png"), False, 960)
+    base.alpha_composite(win, (W - win.size[0] - 120, -10))
+    taskbar(base, highlight=True)
+    base.convert("RGB").save(os.path.join(OUT, "01-window.png"))
+
+def shot_alert():
     base = wallpaper()
     d = ImageDraw.Draw(base)
-    d.text((W//2, 110), "Glance down. Know instantly.", font=f_label,
-           fill=(240,243,248,255), anchor="mm")
-    cards = [(ON, "ON", "solid cyan", (96,205,255)),
-             (OFF, "OFF", "white outline", (200,205,215))]
-    cw, ch = 420, 460
-    gap = 80
-    total = cw*2 + gap
-    x0 = (W - total)//2
-    y0 = 250
-    for i, (icon, label, desc, col) in enumerate(cards):
-        cx = x0 + i*(cw+gap)
-        rrect(d, [cx, y0, cx+cw, y0+ch], 24, fill=(22,32,58,215), outline=(255,255,255,40), width=1)
-        big = icon.resize((200, 200), Image.LANCZOS)
-        paste(base, big, (cx + cw//2 - 100, y0 + 50))
-        d.text((cx+cw//2, y0+320), label, font=f_label, fill=col+(255,), anchor="mm")
-        d.text((cx+cw//2, y0+372), desc, font=f_small, fill=(195,200,210,255), anchor="mm")
+    d.text((W//2, 300), "A heads-up where you're looking", font=font("segoeuib.ttf", 64), fill=(245,247,250,255), anchor="mm")
+    d.text((W//2, 380), "Press Caps Lock and a short alert shows on the screen you're using,", font=f_sub, fill=(200,208,220,255), anchor="mm")
+    d.text((W//2, 424), "so you never type a password in capitals again.", font=f_sub, fill=(200,208,220,255), anchor="mm")
+    pill = ui("alert-on-dark.png")
+    base.alpha_composite(pill, (W//2 - pill.size[0]//2, H - 60 - 40 - pill.size[1]))
+    off = ui("alert-off-dark.png").resize((pill.size[0]*2//3, pill.size[1]*2//3), Image.LANCZOS)
+    base.alpha_composite(off, (W//2 - off.size[0]//2, 540))
+    d.text((W//2, 530), "and when it turns off", font=f_small, fill=(170,185,205,255), anchor="mm")
     taskbar(base, highlight=True)
-    base.convert("RGB").save(os.path.join(OUT, "03-states.png"))
+    base.convert("RGB").save(os.path.join(OUT, "02-alert.png"))
 
-hero()
-menu_shot()
-states_shot()
-print("done:", os.listdir(OUT))
+def shot_light():
+    base = light_wallpaper()
+    headline(base, "Matches your\nWindows theme", "Light or dark, the window, the tray icons\nand the alert follow your settings.", 140, 320, light=True)
+    win = window(ui("settings-light.png"), True, 960)
+    base.alpha_composite(win, (W - win.size[0] - 120, -10))
+    pill = ui("alert-on-light.png")
+    base.alpha_composite(pill, (140, 660))
+    base.convert("RGB").save(os.path.join(OUT, "03-light.png"))
+
+for old in ("01-hero.png", "02-menu.png", "03-states.png"):
+    try: os.remove(os.path.join(OUT, old))
+    except FileNotFoundError: pass
+shot_window()
+shot_alert()
+shot_light()
+print("done:", sorted(os.listdir(OUT)))

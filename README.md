@@ -3,11 +3,11 @@
 </p>
 
 <h3 align="center">
-  Tiny Caps Lock tray indicator. About 10 MB of RAM.
+  Caps Lock, Num Lock and Scroll Lock indicator for Windows. About 10 MB of RAM.
 </h3>
 
 <p align="center">
-  Cyan A when Caps is on, white outline when it's off. Open source replacement for TrayStatus.
+  Tray icons, an on-screen alert when Caps Lock changes, and a settings window. Open source replacement for TrayStatus.
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
   <img alt="Windows" src="https://img.shields.io/badge/Windows%2010%2F11-1c1f26?style=flat-square&logo=windows" />
   <img alt="WinForms" src="https://img.shields.io/badge/WinForms-1c1f26?style=flat-square" />
   <img alt="~10 MB RAM" src="https://img.shields.io/badge/~10%20MB%20RAM-1c1f26?style=flat-square&color=22d3ee" />
-  <img alt="Single file" src="https://img.shields.io/badge/single%20source%20file-1c1f26?style=flat-square" />
+  <img alt="Light and dark" src="https://img.shields.io/badge/light%20%2B%20dark-1c1f26?style=flat-square" />
 </p>
 
 ---
@@ -33,11 +33,21 @@ If you'd rather build from source or ship your own MSIX, see the build sections 
 
 ---
 
-A tiny Caps Lock indicator that sits in your Windows system tray. Cyan "A" when caps is on, white outline when it's off. Uses about 10 MB of RAM.
+## What it does
 
-Built this because every other Caps Lock app I tried was weirdly heavy. TrayStatus eats ~197 MB to show one keyboard bit. This does the same thing in ~10.
+- **Tray icons** for Caps Lock (cyan A), and optionally Num Lock (1) and Scroll Lock (S). Filled when on, outlined when off. The outline is white on a dark taskbar and black on a light one.
+- **On-screen alert** when Caps Lock changes: a short pill at the bottom, center or top of the screen you're using. It never takes focus and clicks pass through it. Optional for Num Lock and Scroll Lock, with an optional soft sound.
+- **A real window.** Open the app from Start, or click the tray icon, to see each key's state live and change any setting. Opening it again while it runs brings the window back.
+- **Finds the hidden-icon problem.** Windows 11 puts new tray icons in the ^ overflow menu, which made version 1 look like it did nothing. The window spots this and takes you to the setting that fixes it.
+- **Starts with Windows**, quietly in the tray. About 10 MB of RAM. TrayStatus uses around 197 MB to show the same bits.
 
-![ON state](preview/on-128.png) ![OFF state](preview/off-128.png)
+<p align="center">
+  <img src="preview/ui/settings-dark.png" alt="Settings window, dark" width="45%" />
+  <img src="preview/ui/settings-light.png" alt="Settings window, light" width="45%" />
+</p>
+<p align="center">
+  <img src="preview/ui/alert-on-dark.png" alt="Caps Lock on alert" width="45%" />
+</p>
 
 ## Run it from source
 
@@ -63,7 +73,7 @@ Needs [Visual Studio 2022](https://visualstudio.microsoft.com/) or the build too
 msbuild Package\CapsLockViewer.Package.wapproj /p:Configuration=Release /p:Platform=x64 /restore
 ```
 
-Output lands at `Package/AppPackages/CapsLockViewer.Package_1.0.0.0_x64.msixbundle`.
+Add `/p:UapAppxPackageBuildMode=StoreUpload` for the `.msixupload` that Partner Center takes.
 
 Before submitting to the Store, swap `Identity Name` and `Publisher` in `Package/Package.appxmanifest` for the values from your Partner Center reservation, then rebuild.
 
@@ -72,31 +82,38 @@ Before submitting to the Store, swap `Identity Name` and `Publisher` in `Package
 ```powershell
 dotnet run --project CapsLockViewer.csproj -c Release -- --export-preview preview
 dotnet run --project CapsLockViewer.csproj -c Release -- --export-store-assets Package\Assets
+dotnet run --project CapsLockViewer.csproj -c Release -- --export-ico app.ico
+dotnet run --project CapsLockViewer.csproj -c Release -- --render preview\ui
+python store-screenshots\make_shots.py
 ```
 
-## How it actually works
+## How it works
 
-- One file: `Program.cs`. `TrayContext` runs the tray icon; `IconFactory` draws the icons in memory.
-- Caps state is polled with `user32!GetKeyState(VK_CAPITAL)` on a 150 ms timer. No keyboard hook.
-- Only one copy runs at a time (named mutex). Extra launches just exit.
-- Auto-start uses the MSIX `startupTask` when packaged, or `HKCU\...\Run` when it's a plain exe.
-- Settings live in `LocalSettings` (packaged) or `HKCU\Software\CapsLockViewer` (unpackaged).
-- Calls `EmptyWorkingSet` now and then to keep memory down near 10 MB.
+- Lock states are read with `user32!GetKeyState` on a 100 ms timer. No keyboard hook, nothing in your typing path.
+- One copy runs at a time (named mutex). A second launch signals the first to show its window, then exits. Launches at sign-in stay in the tray.
+- Start with Windows uses the MSIX `startupTask` when packaged, or `HKCU\...\Run` with `--startup` for the plain exe.
+- Settings are a small JSON file in `%LOCALAPPDATA%\CapsLockViewer`. Version 1 settings carry over.
+- The alert is a layered, click-through, no-activate window drawn with per-pixel alpha. The window and controls are owner-drawn WinForms, so there is no UI framework to load.
+- `EmptyWorkingSet` runs now and then to keep memory near 10 MB.
 
 ## Layout
 
 ```
-CapsLockViewer.csproj             the .NET 8 WinForms project
-Program.cs                        all the code
-app.manifest                      win32 manifest (asInvoker, longPathAware)
-Package/                          MSIX packaging project + Store tiles
-preview/                          tray icon PNGs for this README
-brand/                            banner image
+Program.cs        entry point, single instance, launch reason
+TrayApp.cs        polling, tray icons, menu, alert and sound
+SettingsForm.cs   the window
+Controls.cs       owner-drawn toggle, row, tile, banner and button
+AlertWindow.cs    the on-screen alert
+IconFactory.cs    every icon, drawn in memory
+Theme.cs          light and dark palettes, fonts, hidden-icon check, sound
+Settings.cs       settings file and Start with Windows
+Package/          MSIX packaging project and Store tiles
+preview/          icon and UI images for this README
 ```
 
 ## Contributing
 
-Keep it small. The whole thing is one source file and I'd like it to stay that way. Open an issue before anything bigger than a bug fix.
+Keep it small and fast. Open an issue before anything bigger than a bug fix.
 
 ## License
 

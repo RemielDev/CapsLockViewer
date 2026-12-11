@@ -14,7 +14,7 @@
   <Identity
     Name="RemielShirazi.CapsLockViewer"
     Publisher="CN=7B40BEFE-05DF-49D1-875A-A150BF808F75"
-    Version="1.0.0.0" />
+    Version="2.0.0.0" />
 
   <Properties>
     <DisplayName>Caps Lock Viewer</DisplayName>
@@ -34,7 +34,7 @@
     <Application Id="App" Executable="CapsLockViewer\CapsLockViewer.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="Caps Lock Viewer"
-        Description="Caps Lock indicator in the system tray."
+        Description="Caps Lock indicator for the tray, with an on-screen alert."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">

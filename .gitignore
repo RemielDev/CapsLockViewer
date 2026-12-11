@@ -20,3 +20,4 @@ release-*/
 # internal submission notes (kept local, not for public repo)
 docs/NEXT-STEPS.md
 docs/store-listing.md
+store-screenshots/__pycache__/

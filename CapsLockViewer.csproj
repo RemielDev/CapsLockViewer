@@ -8,12 +8,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>CapsLockViewer</AssemblyName>
     <RootNamespace>CapsLockViewer</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>2.0.0</Version>
     <Product>CapsLockViewer</Product>
-    <Description>Minimal Caps Lock indicator in the system tray.</Description>
+    <Description>Caps Lock, Num Lock and Scroll Lock indicator for the Windows tray, with an on-screen alert.</Description>
   </PropertyGroup>
 
   <!-- Standalone-publish settings. Suppressed when the wapproj triggers a build
